@@ -1,0 +1,4 @@
+# Minimal runtime for the restored V18 + DeepSeek V5 cascade.
+# No model training, embeddings, or GPU packages are required.
+openai>=1.0.0
+openpyxl>=3.1.0

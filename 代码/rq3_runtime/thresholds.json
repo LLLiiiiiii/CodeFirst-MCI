@@ -1,0 +1,113 @@
+{
+  "claim_pass_min": 0.12,
+  "coherence_pass_min": 0.19,
+  "coverage_pass_min": 0.45,
+  "grid_step": 0.01,
+  "input_sha256": "1e01fa2e9c76d3bd3261ff62d2e908cadfd260bd557f2232a55c3365fd5d863a",
+  "label_isolation": "labels are joined outside score_record and are used only for threshold selection; the 100-record test split is not opened",
+  "method_version": "deterministic-mci-v3.0.3-v8-code-first-nine-indicators",
+  "random_seed": 42,
+  "selection_metrics_on_all_training_records": {
+    "coverage_gate_binary_metrics": {
+      "accuracy": 0.8301075268817204,
+      "balanced_accuracy": 0.6743874682019012,
+      "confusion_matrix": [
+        [
+          352,
+          36
+        ],
+        [
+          43,
+          34
+        ]
+      ],
+      "labels": [
+        "aligned",
+        "partial"
+      ],
+      "macro_f1": 0.6808455182839419,
+      "n": 465,
+      "per_class": {
+        "aligned": {
+          "f1": 0.8991060025542784,
+          "precision": 0.8911392405063291,
+          "recall": 0.9072164948453608,
+          "support": 388
+        },
+        "partial": {
+          "f1": 0.4625850340136054,
+          "precision": 0.4857142857142857,
+          "recall": 0.44155844155844154,
+          "support": 77
+        }
+      },
+      "weighted_f1": 0.8268218851830271
+    },
+    "semantic_gate_binary_metrics": {
+      "f1": 0.9275362318840579,
+      "fn": 3,
+      "fp": 2,
+      "precision": 0.9411764705882353,
+      "recall": 0.9142857142857143,
+      "tn": 463,
+      "tp": 32
+    },
+    "three_class_metrics": {
+      "accuracy": 0.834,
+      "balanced_accuracy": 0.7500245459008346,
+      "confusion_matrix": [
+        [
+          352,
+          35,
+          1
+        ],
+        [
+          43,
+          33,
+          1
+        ],
+        [
+          3,
+          0,
+          32
+        ]
+      ],
+      "labels": [
+        "aligned",
+        "partial",
+        "misaligned"
+      ],
+      "macro_f1": 0.7594609819772047,
+      "n": 500,
+      "per_class": {
+        "aligned": {
+          "f1": 0.8956743002544529,
+          "precision": 0.8844221105527639,
+          "recall": 0.9072164948453608,
+          "support": 388
+        },
+        "misaligned": {
+          "f1": 0.9275362318840579,
+          "precision": 0.9411764705882353,
+          "recall": 0.9142857142857143,
+          "support": 35
+        },
+        "partial": {
+          "f1": 0.4551724137931034,
+          "precision": 0.4852941176470588,
+          "recall": 0.42857142857142855,
+          "support": 77
+        }
+      },
+      "weighted_f1": 0.8300673449534774
+    }
+  },
+  "status": "frozen-training-500",
+  "threshold_strategy": {
+    "coverage_gate": "coverage threshold optimizes aligned-vs-partial Macro-F1 only",
+    "final_rule": "major scope omission or semantic failure -> misaligned; else moderate secondary omission or coverage failure -> partial; else aligned",
+    "secondary_change_gate": "moderate independent omissions cap the result at partial; a massive low-coverage low-detail change or a detailed main change that omits >= 35% substantive source/config/dependency families forces misaligned, with batch and derived-artifact exemptions",
+    "semantic_gate": "claim/coherence thresholds optimize misaligned-vs-rest F1"
+  },
+  "training_records": 500
+}
