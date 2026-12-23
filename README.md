@@ -47,7 +47,7 @@ CodeFirst-MCI/
 | --- | --- |
 | `data/` | PR-MCI 人工标注样本，包括 500 条训练 PR、100 条测试 PR 及人工共识标签 |
 | `data/manual_annotations/` | 逐条人工标注及判定理由 |
-| `data/baselines/` | 历史大模型直接分类预测结果。其中 `D0.csv` 对应论文中的 DeepSeek 零样本（提供类别定义）基线 |
+| `data/baselines/` | 历史大模型预测记录及 PR-MCI 固定测试集的启发式得分 |
 | `提示词.json` | 论文固定测试的模型设置、系统提示词及 16 条实际转交复核的 PR 请求内容 |
 | `模型回复记录.jsonl` | 与上述请求指纹匹配的原始回复、API 记录和 Token 用量，来自与论文最终分类结果一致的复现轮次 |
 | `代码/rq3_runtime/` | 部分消融和复核脚本依赖的运行模块 |
@@ -134,10 +134,13 @@ print({k: round(metrics[k], 3)
 | --- | --- |
 | `run_recalibrated_test.py` | 固定测试、阈值设置与组件消融 |
 | `run_supervised_baselines.py` | 逻辑回归、决策树、LightGBM 与 LightGBM 初判结合选择性复核的对照实验 |
+| `deepseek_v4_judge_test100_paper_definitions.py` | DeepSeek-V4-Pro 零样本直接分类，采用本文类别定义 |
+| `run_qwen_direct_baseline.py` | Qwen3.8-Max 零样本直接分类，与 DeepSeek 使用相同提示词 |
 | `run_static_evidence_direct_baseline.py` | 静态证据辅助的大模型直接分类 |
 | `run_all_localized_review.py` | 全量复核对照，优先复核可定位疑点，定位不到时使用通用问题 |
 | `run_diff_excerpt_review.py` | 完整 Diff 与局部 Diff 片段的复核对照 |
 | `run_core_parameter_sensitivity.py` | 核心参数敏感性分析 |
+| `run_pr_mci_threshold_sensitivity.py` | PR-MCI 二分类阈值 0.59 的 ±0.05 扰动分析 |
 | `run_repository_fivefold.py` | 两套按仓库分组的五折评估 |
 | `run_review_repeatability.py` | 大模型复核重复性检验 |
 | `compute_paired_tests_review.py` | McNemar 配对检验及指标差值置信区间 |
@@ -146,3 +149,11 @@ print({k: round(metrics[k], 3)
 这些脚本位于 `代码/` 下。完整实验重放需要配套的阈值校准、分折与结果存档，主要位于完整实验目录的 `outputs/`、`新运行结果/` 和 `tmp/`。当前文件夹提供主实验的提示词和回复，完整存档仍位于上一级「实验数据文件夹」中。
 
 独立入口 `run.py` 和 `thresholds.json` 保留早期运行配置。论文固定测试以本节离线复现命令所读取的阈值及精简规则配置为准。需要重新发起模型请求时，应在终端配置 `DEEPSEEK_API_KEY`，再使用相应脚本的 `--run` 选项。
+
+PR-MCI 阈值扰动可离线复算。两种直接分类基线使用本文的三类判定定义，Qwen 请求使用 `DASHSCOPE_API_KEY`。
+
+```powershell
+python -X utf8 .\代码\run_pr_mci_threshold_sensitivity.py
+python -X utf8 .\代码\deepseek_v4_judge_test100_paper_definitions.py --run
+python -X utf8 .\代码\run_qwen_direct_baseline.py --run
+```
