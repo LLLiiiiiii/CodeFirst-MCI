@@ -1,0 +1,1448 @@
+# PR Annotation: 3130463209
+
+## 📊 PR Metadata
+
+- **PR ID:** 3130463209
+- **PR Number:** #34750
+- **Agent:** GitHub Copilot
+- **Task Type:** Chore
+- **GitHub URL:** https://github.com/Azure/azure-sdk-for-js/pull/34750
+
+## 📈 Code Change Statistics
+
+- **Files Changed:** 12
+  - Source files: 10
+  - Test files: 0
+  - Doc files: 2
+  - Config files: 0
+- **Lines:** +0 / -1301 (total churn: 1301)
+- **File types:** .ts:10|.md:2
+
+---
+
+## 📝 PR Title
+
+```
+Remove the "migrate-package" dev-tool command
+```
+
+## 📄 PR Description (Body)
+
+```
+Now that migrate-package is no longer necessary, this PR removes it from our dev-tool package as requested in the issue.
+
+## Changes Made
+
+- **Removed the migrate-package command file**: `common/tools/dev-tool/src/commands/admin/migrate-package.ts` (602 lines)
+- **Removed the entire codemods directory**: `common/tools/dev-tool/src/util/admin/migrate-package/codemods/` containing 8 files:
+  - `README.md`
+  - `addViHelper.ts`
+  - `fixSourceFile.ts`
+  - `fixTestingImports.ts`
+  - `index.ts`
+  - `replaceChaiAsPromised.ts`
+  - `replaceSinonStubs.ts`
+  - `replaceSupportsTracing.ts`
+  - `replaceTestUtils.ts`
+- **Updated admin command mapping** in `common/tools/dev-tool/src/commands/admin/index.ts` to remove the migrate-package import
+- **Updated documentation** in `common/tools/dev-tool/README.md` to remove migrate-package from the command list
+
+## Verification
+
+- ✅ All existing tests continue to pass (76/76)
+- ✅ Build succeeds without errors
+- ✅ Linting passes without issues
+- ✅ Other admin commands continue to work correctly
+- ✅ Attempting to run the removed command shows appropriate "No such sub-command" error
+
+The changes are minimal and surgical - only removing the specified functionality without affecting any other parts of the dev-tool package.
+
+Fixes #34749.
+
+---
+
+💡 You can make Copilot smarter by setting up custom instructions, customizing its development environment and configuring Model Context Protocol (MCP) servers. Learn more [Copilot coding agent tips](https://gh.io/copilot-coding-agent-tips) in the docs.
+```
+
+---
+
+## 📁 Files Changed
+
+common/tools/dev-tool/README.md|common/tools/dev-tool/src/commands/admin/index.ts|common/tools/dev-tool/src/commands/admin/migrate-package.ts|common/tools/dev-tool/src/util/admin/migrate-package/codemods/README.md|common/tools/dev-tool/src/util/admin/migrate-package/codemods/addViHelper.ts|common/tools/dev-tool/src/util/admin/migrate-package/codemods/fixSourceFile.ts|common/tools/dev-tool/src/util/admin/migrate-package/codemods/fixTestingImports.ts|common/tools/dev-tool/src/util/admin/migrate-package/codemods/index.ts|common/tools/dev-tool/src/util/admin/migrate-package/codemods/replaceChaiAsPromised.ts|common/tools/dev-tool/src/util/admin/migrate-package/codemods/replaceSinonStubs.ts|common/tools/dev-tool/src/util/admin/migrate-package/codemods/replaceSupportsTracing.ts|common/tools/dev-tool/src/util/admin/migrate-package/codemods/replaceTestUtils.ts
+
+---
+
+## 🔧 Code Patches (Full Diffs)
+
+@@ -18,7 +18,6 @@ It provides a place to centralize scripts, resources, and processes for developm
+ - `admin`	run administrative tasks for the repository
+   - `create-migration` scaffolds a new migration
+   - `stage-migrations` stage migration passes over the whole monorepo
+-  - `migrate-package` migrates a package to ESM and vitest
+   - `migrate-snippets` migrates a package to the latest snippets standards
+   - `migrate-source` migrates a package to the latest source code standards
+   - `list` list monorepo elements
+---FILE---
+@@ -8,7 +8,6 @@ export const commandInfo = makeCommandInfo("admin", "run administrative tasks fo
+ export default subCommand(commandInfo, {
+   "create-migration": () => import("./create-migration"),
+   "stage-migrations": () => import("./stage-migrations"),
+-  "migrate-package": () => import("./migrate-package"),
+   "migrate-snippets": () => import("./migrate-snippets"),
+   "migrate-source": () => import("./migrate-source"),
+   "migrate-tests": () => import("./migrate-tests"),
+---FILE---
+@@ -1,602 +0,0 @@
+-// Copyright (c) Microsoft Corporation.
+-// Licensed under the MIT License
+-
+-import { leafCommand, makeCommandInfo } from "../../framework/command";
+-import { Project } from "ts-morph";
+-import { createPrinter } from "../../util/printer";
+-import { resolveRoot } from "../../util/resolveProject";
+-import { readFile, rename, unlink, writeFile } from "node:fs/promises";
+-import { basename, dirname, resolve } from "node:path";
+-import { run } from "../../util/run";
+-import stripJsonComments from "strip-json-comments";
+-import { codemods } from "../../util/admin/migrate-package/codemods";
+-import { existsSync, readdirSync } from "node:fs";
+-import { isWindows } from "../../util/platform";
+-
+-const log = createPrinter("migrate-package");
+-
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-let _rushJson: any = undefined;
+-
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-async function getRushJson(): Promise<any> {
+-  if (_rushJson) return _rushJson;
+-
+-  const rushJsonText = await readFile(resolve(__dirname, "../../../../../../rush.json"), "utf-8");
+-
+-  return (_rushJson = JSON.parse(stripJsonComments(rushJsonText)));
+-}
+-
+-/**
+- * The shape of a rush.json `projects` entry.
+- */
+-export interface RushJsonProject {
+-  /**
+-   * The name of the package.
+-   */
+-  packageName: string;
+-  /**
+-   * The path to the project, relative to the monorepo root.
+-   */
+-  projectFolder: string;
+-
+-  /**
+-   * The version policy name.
+-   */
+-  versionPolicyName: string;
+-}
+-
+-export const commandInfo = makeCommandInfo(
+-  "migrate-package",
+-  "migrates a package to ESM and vitest",
+-  {
+-    "package-name": {
+-      description: "The name of the package to migrate",
+-      kind: "string",
+-    },
+-    browser: {
+-      description: "Generate browser test config",
+-      kind: "boolean",
+-      default: true,
+-    },
+-  },
+-);
+-
+-async function commitChanges(projectFolder: string, message: string): Promise<void> {
+-  log.info("Committing changes, message: ", message);
+-  await run(["git", "add", "."], { cwd: projectFolder, captureOutput: true });
+-  await run(["git", "commit", "--allow-empty", "-m", `Migration: ${message}`], {
+-    cwd: projectFolder,
+-    captureOutput: true,
+-  });
+-}
+-
+-export default leafCommand(commandInfo, async ({ "package-name": packageName, browser }) => {
+-  const root = await resolveRoot();
+-
+-  const rushJson = await getRushJson();
+-  const projects = rushJson.projects;
+-
+-  const project = projects.find((p: RushJsonProject) => p.packageName === packageName);
+-  if (!project) {
+-    log.error(`Package ${packageName} not found in rush.json`);
+-    return false;
+-  }
+-
+-  const projectFolder = resolve(root, project.projectFolder);
+-
+-  await prepareFiles(projectFolder, { browser });
+-  await applyCodemods(projectFolder);
+-
+-  log.info("Formatting files");
+-  await run(["npm", "run", "format"], {
+-    cwd: projectFolder,
+-    shell: isWindows(),
+-    captureOutput: true,
+-  });
+-  await commitChanges(projectFolder, "npm run format");
+-
+-  log.info(
+-    "Done. Please run `rush update`, `rush build -t <project-name>`, and run tests to verify the changes.",
+-  );
+-
+-  return true;
+-});
+-
+-async function prepareFiles(projectFolder: string, options: { browser: boolean }): Promise<void> {
+-  log.info("Migrating package.json, tsconfig.json, and api-extractor.json");
+-  await upgradePackageJson(projectFolder, resolve(projectFolder, "package.json"), options);
+-  await upgradeTypeScriptConfig(resolve(projectFolder, "tsconfig.json"));
+-  await fixApiExtractorConfig(resolve(projectFolder, "api-extractor.json"));
+-  await commitChanges(projectFolder, "Update package.json, tsconfig.json, and api-extractor.json");
+-
+-  log.info("Migrating test config");
+-  if (options.browser) {
+-    await writeBrowserTestConfig(projectFolder);
+-    await writeFile(resolve(projectFolder, "vitest.browser.config.ts"), VITEST_BROWSER_CONFIG);
+-  }
+-  await writeFile(resolve(projectFolder, "vitest.esm.config.ts"), VITEST_ESM_CONFIG);
+-  await writeFile(resolve(projectFolder, "vitest.config.ts"), VITEST_CONFIG);
+-  await commitChanges(projectFolder, "Update test config");
+-
+-  log.info("Cleaning up files");
+-  await cleanupFiles(projectFolder);
+-  await commitChanges(projectFolder, "Clean up files");
+-}
+-
+-async function applyCodemods(projectFolder: string): Promise<void> {
+-  const project = new Project({ tsConfigFilePath: resolve(projectFolder, "tsconfig.json") });
+-
+-  const skipPatterns = [/^vitest.*\.config\.ts$/];
+-
+-  // Apply the codemods, one at a time, to all source files in the project.
+-  // Commit the changes after each codemod is applied for ease of reviewing.
+-  // For more information on the codemods and how to contribute, see the `codemods` directory.
+-  for (const mod of codemods) {
+-    log.info(`Applying codemod: ${mod.name}`);
+-    for (const sourceFile of project.getSourceFiles()) {
+-      // Skip config files
+-      if (skipPatterns.some((pattern) => pattern.test(sourceFile.getBaseName()))) {
+-        continue;
+-      }
+-
+-      mod(sourceFile);
+-
+-      // Clean up source file after applying the codemod
+-      if (!sourceFile.getBaseName().includes("snippets.spec.ts")) {
+-        sourceFile.fixUnusedIdentifiers();
+-      }
+-
+-      await sourceFile.save();
+-    }
+-    await commitChanges(projectFolder, `Apply codemod: "${mod.name}"`);
+-  }
+-}
+-
+-const VITEST_CONFIG = `
+-// Copyright (c) Microsoft Corporation.
+-// Licensed under the MIT License.
+-
+-import { defineConfig, mergeConfig } from "vitest/config";
+-import viteConfig from "../../../vitest.shared.config.ts";
+-
+-export default mergeConfig(
+-  viteConfig,
+-  defineConfig({
+-    test: {
+-      testTimeout: 1200000,
+-      hookTimeout: 1200000,
+-    },
+-  }),
+-);
+-`;
+-
+-const VITEST_BROWSER_CONFIG = `
+-// Copyright (c) Microsoft Corporation.
+-// Licensed under the MIT License.
+-
+-import { defineConfig, mergeConfig } from "vitest/config";
+-import viteConfig from "../../../vitest.browser.shared.config.ts";
+-
+-export default mergeConfig(
+-  viteConfig,
+-  defineConfig({
+-    test: {
+-      include: ["dist-test/browser/test/**/*.spec.js",],
+-      testTimeout: 1200000,
+-      hookTimeout: 1200000,
+-    },
+-  }),
+-);
+-`;
+-
+-const VITEST_ESM_CONFIG = `
+-// Copyright (c) Microsoft Corporation.
+-// Licensed under the MIT License.
+-
+-import { mergeConfig } from "vitest/config";
+-import vitestConfig from "./vitest.config.ts";
+-import vitestEsmConfig from "../../../vitest.esm.shared.config.ts";
+-
+-export default mergeConfig(
+-  vitestConfig,
+-  vitestEsmConfig
+-);
+-`;
+-
+-async function writeBrowserTestConfig(packageFolder: string): Promise<void> {
+-  const testConfig = {
+-    extends: ["./tsconfig.test.json", "../../../tsconfig.browser.base.json"],
+-  };
+-
+-  await saveJson(resolve(packageFolder, "tsconfig.browser.config.json"), testConfig);
+-}
+-
+-async function fixApiExtractorConfig(apiExtractorJsonPath: string): Promise<void> {
+-  if (!existsSync(apiExtractorJsonPath)) {
+-    log.warn(`Could not find api-extractor.json at ${apiExtractorJsonPath}`);
+-    return;
+-  }
+-  const apiExtractorJson = JSON.parse(await readFile(apiExtractorJsonPath, "utf-8"));
+-
+-  if (apiExtractorJson.dtsRollup.publicTrimmedFilePath) {
+-    const oldPath = apiExtractorJson.dtsRollup.publicTrimmedFilePath;
+-    const projectName = basename(oldPath, ".d.ts");
+-    apiExtractorJson.dtsRollup.publicTrimmedFilePath = `dist/${projectName}.d.ts`;
+-  }
+-
+-  apiExtractorJson.mainEntryPointFilePath = "dist/esm/index.d.ts";
+-
+-  // TODO: Clean up the betaTrimmedFilePath
+-  delete apiExtractorJson.dtsRollup.betaTrimmedFilePath;
+-
+-  await saveJson(apiExtractorJsonPath, apiExtractorJson);
+-}
+-
+-async function cleanupFiles(projectFolder: string): Promise<void> {
+-  // Remove the old test files
+-  const filesToRemove = ["karma.conf.js", "karma.conf.cjs", ".nycrc", ".mocharc.json"];
+-  for (const file of filesToRemove) {
+-    try {
+-      await unlink(resolve(projectFolder, file));
+-    } catch {
+-      log.warn(`Could not remove ${file}`);
+-    }
+-  }
+-}
+-
+-async function upgradeTypeScriptConfig(tsconfigPath: string): Promise<void> {
+-  const packageJson = JSON.parse(
+-    await readFile(resolve(dirname(tsconfigPath), "package.json"), "utf-8"),
+-  );
+-
+-  const tsConfig = {
+-    references: [
+-      {
+-        path: "./tsconfig.src.json",
+-      },
+-      {
+-        path: "./tsconfig.samples.json",
+-      },
+-      {
+-        path: "./tsconfig.test.json",
+-      },
+-    ],
+-  };
+-
+-  await saveJson(tsconfigPath, tsConfig);
+-
+-  const tsSamplesConfig = {
+-    extends: "../../../tsconfig.samples.base.json",
+-    compilerOptions: {
+-      paths: {
+-        [`${packageJson.name}`]: ["./dist/esm"],
+-      },
+-    },
+-  };
+-
+-  await saveJson(resolve(dirname(tsconfigPath), "tsconfig.samples.json"), tsSamplesConfig);
+-
+-  const tsConfigSrc = {
+-    extends: "../../../tsconfig.lib.json",
+-  };
+-
+-  await saveJson(resolve(dirname(tsconfigPath), "tsconfig.src.json"), tsConfigSrc);
+-
+-  const tsConfigTest = {
+-    extends: ["./tsconfig.src.json", "../../../tsconfig.test.base.json"],
+-  };
+-
+-  await saveJson(resolve(dirname(tsconfigPath), "tsconfig.test.json"), tsConfigTest);
+-}
+-
+-async function upgradePackageJson(
+-  projectFolder: string,
+-  packageJsonPath: string,
+-  options: { browser: boolean },
+-): Promise<void> {
+-  const packageJson = JSON.parse(await readFile(packageJsonPath, "utf-8"));
+-
+-  // Change the module type to ESM
+-  packageJson.type = "module";
+-
+-  // Remove the legacy packages
+-  removeLegacyPackages(packageJson);
+-
+-  // Add the new packages
+-  await addNewPackages(packageJson, options);
+-
+-  // Sort the devDependencies
+-  sortPackage(packageJson);
+-
+-  // Add tshy
+-  addTypeScriptHybridizer(packageJson, options);
+-
+-  // Set files
+-  setFilesSection(packageJson);
+-
+-  const testDirectoryPath = resolve(projectFolder, "test");
+-  const emptyTestDirectory =
+-    !existsSync(testDirectoryPath) || readdirSync(testDirectoryPath).length === 0;
+-
+-  // Set scripts
+-  setScriptsSection(packageJson.scripts, {
+-    ...options,
+-    isArm: packageJson.name.includes("@azure/arm-"),
+-    formatTests: !emptyTestDirectory,
+-  });
+-
+-  // Rename files and rewrite browser field
+-  await renameFieldFiles("browser", "browser", projectFolder, packageJson);
+-  await renameFieldFiles("react-native", "native", projectFolder, packageJson);
+-  packageJson.browser = "./dist/browser/index.js";
+-  packageJson["react-native"] = "./dist/react-native/index.js";
+-
+-  if (!options.browser) {
+-    packageJson.browser = undefined;
+-    packageJson["react-native"] = undefined;
+-  }
+-
+-  // Save the updated package.json
+-  await saveJson(packageJsonPath, packageJson);
+-}
+-
+-function setScriptsSection(
+-  scripts: PackageJson["scripts"],
+-  options: { browser: boolean; isArm: boolean; formatTests: boolean },
+-): void {
+-  scripts["build"] = "npm run clean && dev-tool run build-package && dev-tool run extract-api";
+-
+-  if (options.browser) {
+-    scripts["test:browser"] =
+-      "npm run clean && dev-tool run build-package && dev-tool run build-test && dev-tool run test:vitest --browser";
+-  }
+-
+-  scripts["test:node"] = "dev-tool run test:vitest";
+-  scripts["test:node:esm"] = "dev-tool run test:vitest --esm";
+-
+-  if (options.isArm) {
+-    scripts["test:browser"] = "echo skipped";
+-  }
+-
+-  if (!options.formatTests) {
+-    scripts["format"] = scripts["format"]
+-      .replaceAll(`"test/**/*.{ts,cts,mts}" `, "")
+-      .replaceAll(`"test/**/*.ts" `, "");
+-  }
+-
+-  for (const script of Object.keys(scripts)) {
+-    if (scripts[script].includes("tsc -p .")) {
+-      log.info(`Replacing usage of "tsc -p ." with "dev-tool run build-package" in ${script}`);
+-      scripts[script] = scripts[script].replace("tsc -p .", "dev-tool run build-package");
+-    }
+-  }
+-}
+-
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-function setFilesSection(packageJson: any): void {
+-  packageJson.files = ["dist/", "README.md", "LICENSE"];
+-  if (packageJson.name.includes("@azure/arm-")) {
+-    packageJson.files.push("review/", "CHANGELOG.md");
+-  }
+-}
+-
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-function addTypeScriptHybridizer(packageJson: any, options: { browser: boolean }): void {
+-  // Do not remove subpath exports for modular package's package.json
+-  if (packageJson["tshy"]) {
+-    packageJson["tshy"].project = "./tsconfig.src.json";
+-    return;
+-  }
+-
+-  packageJson["tshy"] = {
+-    project: "./tsconfig.src.json",
+-    exports: {
+-      "./package.json": "./package.json",
+-      ".": "./src/index.ts",
+-    },
+-    dialects: ["esm", "commonjs"],
+-    esmDialects: ["browser", "react-native"],
+-    selfLink: false,
+-  };
+-
+-  // Remove the esmDialects for arm packages since we don't support ARM in the browser
+-  if (!options.browser) {
+-    delete packageJson["tshy"].esmDialects;
+-  }
+-}
+-
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-async function addNewPackages(packageJson: any, options: { browser: boolean }): Promise<void> {
+-  // Update dev dependencies on the core projects
+-  const newCorePackages: Record<string, string | undefined> = {
+-    "@azure/abort-controller": undefined,
+-    "@azure/core-auth": undefined,
+-    "@azure/core-client": undefined,
+-    "@azure/core-paging": undefined,
+-    "@azure/core-rest-pipeline": undefined,
+-    "@azure/core-tracing": undefined,
+-    "@azure/core-util": undefined,
+-    "@azure/logger": undefined,
+-    tslib: undefined,
+-  };
+-
+-  for (const [newPackage, desiredMinVersion] of Object.entries(newCorePackages)) {
+-    if (packageJson.dependencies[newPackage]) {
+-      let latestVersion = desiredMinVersion;
+-      if (!latestVersion) {
+-        // Get the latest version from npm
+-        latestVersion = (
+-          await run(["npm", "view", newPackage, "version"], {
+-            captureOutput: true,
+-            shell: isWindows(),
+-          })
+-        ).output;
+-      }
+-      packageJson.dependencies[newPackage] = `^${latestVersion.replace("\n", "")}`;
+-    }
+-  }
+-
+-  const newPackages: Record<string, string | undefined> = {
+-    "@azure-tools/test-utils-vitest": "1.0.0",
+-    "@vitest/coverage-istanbul": undefined,
+-    vitest: undefined,
+-  };
+-
+-  if (options.browser) {
+-    newPackages["@vitest/browser"] = undefined;
+-    newPackages["playwright"] = undefined;
+-  }
+-
+-  for (const [newPackage, desiredMinVersion] of Object.entries(newPackages)) {
+-    let latestVersion = desiredMinVersion;
+-    if (!latestVersion) {
+-      // Get the latest version from npm
+-      latestVersion = (
+-        await run(["npm", "view", newPackage, "version"], {
+-          captureOutput: true,
+-          shell: isWindows(),
+-        })
+-      ).output;
+-    }
+-    packageJson.devDependencies[newPackage] = `^${latestVersion.replace("\n", "")}`;
+-  }
+-
+-  // add workaround to fix nmet peer dependencies issue
+-  packageJson.devDependencies["vitest"] = "^3.0.9";
+-  packageJson.devDependencies["@vitest/coverage-istanbul"] = "^3.0.9";
+-  if (options.browser) {
+-    packageJson.devDependencies["@vitest/browser"] = "^3.0.9";
+-  }
+-
+-  // Freeze these packages until we have a chance to update them
+-  const packagesToUpdate = [
+-    { package: "@azure-tools/test-credential", version: "2.0.0" },
+-    { package: "@azure-tools/test-recorder", version: "4.1.0" },
+-    { package: "@azure/identity", version: undefined },
+-    { package: "@azure/logger", version: undefined },
+-    { package: "@azure/core-util", version: undefined },
+-  ];
+-
+-  // Update additional if there
+-  for (const { package: packageName, version } of packagesToUpdate) {
+-    if (packageJson.devDependencies[packageName]) {
+-      let latestVersion = version;
+-      if (!latestVersion) {
+-        // Get the latest version from npm
+-        latestVersion = (
+-          await run(["npm", "view", packageName, "version"], {
+-            captureOutput: true,
+-            shell: isWindows(),
+-          })
+-        ).output;
+-      }
+-      packageJson.devDependencies[packageName] = `^${latestVersion.replace("\n", "")}`;
+-    }
+-  }
+-}
+-
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-function removeLegacyPackages(packageJson: any): void {
+-  const legacyPackages = [
+-    "chai",
+-    "chai-as-promised",
+-    "chai-exclude",
+-    "mocha",
+-    "sinon",
+-    "karma",
+-    "karma-chrome-launcher",
+-    "karma-coverage",
+-    "karma-env-preprocessor",
+-    "karma-firefox-launcher",
+-    "karma-json-preprocessor",
+-    "karma-json-to-file-reporter",
+-    "karma-junit-reporter",
+-    "karma-mocha",
+-    "karma-mocha-reporter",
+-    "karma-sourcemap-loader",
+-    "karma-source-map-support",
+-    "nyc",
+-    "puppeteer",
+-    "source-map-support",
+-    "ts-node",
+-    "tsx",
+-    "uglify-js",
+-    "@types/chai-as-promised",
+-    "@types/mocha",
+-    "@types/chai",
+-    "@types/sinon",
+-    "@azure-tools/test-utils",
+-  ];
+-  for (const legacyPackage of legacyPackages) {
+-    if (packageJson.devDependencies[legacyPackage]) {
+-      delete packageJson.devDependencies[legacyPackage];
+-    }
+-  }
+-}
+-
+-function sortObjectByKeys(unsortedObj: { [key: string]: string }): { [key: string]: string } {
+-  const sortedEntries = Object.entries(unsortedObj).sort((a, b) => a[0].localeCompare(b[0]));
+-  return Object.fromEntries(sortedEntries);
+-}
+-
+-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+-function sortPackage(packageJson: any): void {
+-  if (packageJson.dependencies) {
+-    packageJson.dependencies = sortObjectByKeys(packageJson.dependencies);
+-  }
+-  if (packageJson.devDependencies) {
+-    packageJson.devDependencies = sortObjectByKeys(packageJson.devDependencies);
+-  }
+-  if (packageJson.peerDependencies) {
+-    packageJson.peerDependencies = sortObjectByKeys(packageJson.peerDependencies);
+-  }
+-  if (packageJson.scripts) {
+-    packageJson.scripts = sortObjectByKeys(packageJson.scripts);
+-  }
+-}
+-
+-async function renameFieldFiles(
+-  field: string,
+-  altFieldName: string,
+-  packageFolder: string,
+-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-  packageJson: any,
+-): Promise<void> {
+-  if (packageJson[field]) {
+-    // Iterate over the entries in the given field
+-    for (const value of Object.values(packageJson[field])) {
+-      if (!value) {
+-        continue;
+-      }
+-
+-      // Resolve the paths relative to the package folder
+-      const destinationPath = value as string;
+-      if (!destinationPath.includes(altFieldName)) {
+-        continue;
+-      }
+-
+-      const oldPath = resolve(
+-        packageFolder,
+-        "src",
+-        destinationPath.replace("./dist-esm/src/", "").replace(".js", ".ts"),
+-      );
+-      let newFileName = basename(oldPath, ".ts");
+-      // Remove the prefix from the filename
+-      newFileName = newFileName.replace(`.${altFieldName}`, "") + `-${field}.mts`;
+-      const newPath = resolve(dirname(oldPath), newFileName);
+-
+-      try {
+-        // Rename the file
+-        await rename(oldPath, newPath);
+-      } catch {
+-        log.warn(`Could not rename ${oldPath} to ${newPath}`);
+-      }
+-    }
+-  }
+-}
+-
+-function saveJson(filePath: string, json: unknown): ReturnType<typeof writeFile> {
+-  const fileContents = JSON.stringify(json, null, 2) + "\n"; // ensure file ends in blank line per repo rules
+-  return writeFile(filePath, fileContents);
+-}
+---FILE---
+@@ -1,31 +0,0 @@
+-# Codemods for CJS to ESM package conversion
+-
+-## What are codemods
+-
+-A codemod is a tool or script that automates large-scale code changes across a codebase, typically used to refactor or upgrade syntax, APIs, or frameworks. It enables developers to apply consistent transformations, such as renaming variables, updating method signatures, or migrating to new library versions, without manually editing each file. Codemods are especially useful in projects with many files or when upgrading libraries where manual changes would be time-consuming and error-prone.
+-
+-## What is ts-morph
+-
+-[ts-morph](https://ts-morph.com/) is the library we use to setup, navigate, and manipulate TypeScript sourcefiles.
+-
+-## Purpose of this directory
+-
+-As part of the CJS to ESM migration we're seeing a large number of changes that have to be made manually. While most changes are straightforward, they are time-consuming and error-prone. This directory contains codemods that automate these changes.
+-
+-## Contributing
+-
+-If you have a codemod that you think would be useful, please add it to this directory. Make sure that it is well-tested and that it only makes the changes it is supposed to make. If you're unsure, please ask for a review or help.
+-
+-Feel free to contribute codemods that may not always apply as long as they are safe to run. For example, a codemod that removes a deprecated API that is no longer used in the codebase or something that is specific to certain packages. The goal here is to incrementally improve the migration experience and reduce the manual work required.
+-
+-In order to include your codemode in the migration process, please add it to the `codemods` array in `index.ts`
+-
+-## FAQ
+-
+-### Errors and how to resolve them
+-
+-#### InvalidOperationError: Attempted to get information from a node that was removed or forgotten
+-
+-This can happen when a node is removed or modified in the source tree, but the iteration over the tree is still ongoing. When attempting to access any of its children nodes, you will see this error. To resolve this correctly, use the `traversal` property of `forEachDescendant` to skip all children if the node is removed or replaced.
+-
+-There are additional ways to control traversal (skip all children, stop altogether, etc) and you can find more information in the [ts-morph documentation](https://ts-morph.com/navigation/#traversal-control).
+---FILE---
+@@ -1,42 +0,0 @@
+-import { SourceFile, SyntaxKind } from "ts-morph";
+-
+-/**
+- * Adds an import statement for `vi` from `vitest` if it's used in the file
+- */
+-export default function addViHelper(sourceFile: SourceFile) {
+-  // Step 1: Find all usages of `vi` in the file
+-  const viUsages = sourceFile
+-    .getDescendantsOfKind(SyntaxKind.Identifier)
+-    .filter((identifier) => identifier.getText() === "vi");
+-
+-  // If no usage of `vi` is found, do nothing
+-  if (viUsages.length === 0) {
+-    return;
+-  }
+-
+-  // Step 2: Check if there's already an import of `vi` from `vitest`
+-  const vitestImport = sourceFile
+-    .getImportDeclarations()
+-    .find((importDeclaration) => importDeclaration.getModuleSpecifierValue() === "vitest");
+-
+-  // Step 3: If `vitest` is imported, check if `vi` is part of the named imports
+-  const viImported = vitestImport
+-    ?.getNamedImports()
+-    .find((importSpecifier) => importSpecifier.getName() === "vi");
+-
+-  if (viImported) {
+-    // `vi` is already imported, do nothing
+-    return;
+-  }
+-
+-  // Step 4: If `vitest` is imported but `vi` is not, update the existing import declaration
+-  if (vitestImport) {
+-    vitestImport.addNamedImport("vi");
+-  } else {
+-    // Step 5: If there's no import from `vitest`, create a new import statement
+-    sourceFile.addImportDeclaration({
+-      namedImports: ["vi"],
+-      moduleSpecifier: "vitest",
+-    });
+-  }
+-}
+---FILE---
+@@ -1,178 +0,0 @@
+-import { existsSync, lstatSync } from "node:fs";
+-import { resolve } from "node:path";
+-import { CallExpression, FunctionExpression, SourceFile, SyntaxKind } from "ts-morph";
+-
+-export default function fixSourceFile(sourceFile: SourceFile): void {
+-  removeLegacyStatements(sourceFile);
+-  fixVitestMethods(sourceFile);
+-  fixLegacyStatements(sourceFile);
+-  fixArrowFunctions(sourceFile);
+-  fixFunctionReturnTypes(sourceFile);
+-
+-  // Iterate over all the import declarations
+-  for (const importExportDeclaration of sourceFile.getImportDeclarations()) {
+-    let moduleSpecifier = importExportDeclaration.getModuleSpecifierValue();
+-    moduleSpecifier = fixDeclaration(sourceFile, moduleSpecifier);
+-    importExportDeclaration.setModuleSpecifier(moduleSpecifier);
+-  }
+-
+-  // iterate over all the export declarations
+-  for (const exportDeclaration of sourceFile.getExportDeclarations()) {
+-    let moduleSpecifier = exportDeclaration.getModuleSpecifierValue();
+-    if (moduleSpecifier) {
+-      moduleSpecifier = fixDeclaration(sourceFile, moduleSpecifier);
+-      exportDeclaration.setModuleSpecifier(moduleSpecifier);
+-    }
+-  }
+-}
+-
+-function fixFunctionReturnTypes(sourceFile: SourceFile): void {
+-  const functionDeclarations = sourceFile.getDescendantsOfKind(SyntaxKind.FunctionDeclaration);
+-
+-  for (const funcDecl of functionDeclarations) {
+-    if (
+-      funcDecl.getModifiers().some((mod) => mod.getText() === "async") &&
+-      !funcDecl.getReturnTypeNode()
+-    ) {
+-      funcDecl.setReturnType("Promise<void>");
+-    }
+-  }
+-}
+-
+-function fixLegacyStatements(sourceFile: SourceFile): void {
+-  for (const statement of sourceFile.getStatements()) {
+-    const patternsToReplace = [
+-      { pattern: /\(this: Suite\)/g, replace: "(ctx)" },
+-      { pattern: /\(this: Context\)/g, replace: "(ctx)" },
+-      { pattern: /\(this\.currentTest\)/g, replace: "(ctx)" },
+-      { pattern: /\(!this\.currentTest\?\.isPending\(\)\)/g, replace: "(!ctx.task.pending)" },
+-      { pattern: /this\.skip\(\);/g, replace: "ctx.skip();" },
+-      {
+-        pattern: /import\s+(?:\*\s+as\s+dotenv|dotenv)\s+from\s+"dotenv";/g,
+-        replace: 'import "dotenv/config";',
+-      },
+-    ];
+-
+-    // Replace the patterns in the source file
+-    for (const { pattern, replace } of patternsToReplace) {
+-      if (pattern.test(statement.getText())) {
+-        statement.replaceWithText(statement.getText().replace(pattern, replace));
+-      }
+-    }
+-  }
+-}
+-
+-function removeLegacyStatements(sourceFile: SourceFile): void {
+-  const sourceLinesToRemove = [
+-    "const should = chai.should();",
+-    "chai.use(chaiAsPromised);",
+-    "chai.use(chaiExclude);",
+-    "const expect = chai.expect;",
+-    "dotenv.config();",
+-  ];
+-  // Iterate over all the statements in the source file
+-  for (const statement of sourceFile.getStatements()) {
+-    // Remove old legacy lines
+-    for (const line of sourceLinesToRemove) {
+-      if (statement.getText() === line) {
+-        statement.remove();
+-      }
+-    }
+-  }
+-}
+-
+-function fixVitestMethods(sourceFile: SourceFile): void {
+-  // Find all 'it' and 'it.skip' call expressions and check for 'timeout'
+-  const itCalls = sourceFile
+-    .getDescendantsOfKind(SyntaxKind.CallExpression)
+-    .filter((callExpr: CallExpression) => {
+-      const exprText = callExpr.getExpression().getText();
+-      return exprText === "it" || exprText === "it.skip";
+-    });
+-
+-  for (const itCall of itCalls) {
+-    const timeoutCall = itCall
+-      .getDescendantsOfKind(SyntaxKind.CallExpression)
+-      .find((callExpr: CallExpression) => callExpr.getExpression().getText() === "timeout");
+-
+-    if (timeoutCall) {
+-      const timeoutValue = timeoutCall.getArguments()[0].getText();
+-      const itArguments = itCall.getArguments();
+-      const testName = itArguments[0].getText();
+-      const testFunction = itArguments[1].getText();
+-
+-      // Replace the 'it' call with the new format
+-      itCall.replaceWithText(`it(${testName}, { timeout: ${timeoutValue} }, ${testFunction});`);
+-    }
+-  }
+-}
+-
+-function fixArrowFunctions(sourceFile: SourceFile): void {
+-  // Replace 'function' with arrow functions in 'beforeEach' and 'afterEach' calls
+-  const lifecycleMethods = ["beforeEach", "afterEach"];
+-  for (const method of lifecycleMethods) {
+-    const methodCalls = sourceFile
+-      .getDescendantsOfKind(SyntaxKind.CallExpression)
+-      .filter((callExpr: CallExpression) => callExpr.getExpression().getText() === method);
+-
+-    for (const methodCall of methodCalls) {
+-      const funcExpr = methodCall.getArguments()[0] as FunctionExpression;
+-      if (funcExpr && funcExpr.getKind() === SyntaxKind.FunctionExpression) {
+-        const params = funcExpr
+-          .getParameters()
+-          .map((param) => param.getText())
+-          .join(", ");
+-        const body = funcExpr.getBody().getText();
+-        methodCall.getArguments()[0].replaceWithText(`async (${params}) => ${body}`);
+-      }
+-    }
+-  }
+-}
+-
+-function fixDeclaration(sourceFile: SourceFile, moduleSpecifier: string): string {
+-  if (moduleSpecifier.startsWith(".") || moduleSpecifier.startsWith("..")) {
+-    if (!moduleSpecifier.endsWith(".js")) {
+-      // If the module specifier ends with "/", add "index.js", otherwise add ".js"
+-      if (moduleSpecifier.endsWith("/")) {
+-        moduleSpecifier += "index.js";
+-      } else {
+-        // Check if the module specifier is a directory
+-        const path = resolve(sourceFile.getDirectoryPath(), moduleSpecifier);
+-        if (existsSync(path) && lstatSync(path).isDirectory()) {
+-          moduleSpecifier += "/index.js";
+-        } else {
+-          moduleSpecifier += ".js";
+-        }
+-      }
+-    }
+-  }
+-  // Fix the node module declaration as well
+-  return fixNodeDeclaration(moduleSpecifier);
+-}
+-
+-function fixNodeDeclaration(moduleSpecifier: string): string {
+-  const nodeModules = [
+-    "assert",
+-    "buffer",
+-    "child_process",
+-    "crypto",
+-    "events",
+-    "fs",
+-    "fs/promises",
+-    "http",
+-    "https",
+-    "net",
+-    "os",
+-    "path",
+-    "process",
+-    "stream",
+-    "tls",
+-    "util",
+-  ];
+-
+-  if (nodeModules.includes(moduleSpecifier)) {
+-    moduleSpecifier = `node:${moduleSpecifier}`;
+-  }
+-
+-  return moduleSpecifier;
+-}
+---FILE---
+@@ -1,64 +0,0 @@
+-import { SourceFile } from "ts-morph";
+-
+-export default function fixTestingImports(sourceFile: SourceFile): void {
+-  // Remove if the file is a test utility for chai
+-  if (
+-    sourceFile.getFilePath().includes("/test") &&
+-    !sourceFile.getBaseName().endsWith(".spec.ts")
+-  ) {
+-    for (const importDeclaration of sourceFile.getImportDeclarations()) {
+-      const moduleSpecifier = importDeclaration.getModuleSpecifierValue();
+-      if (["chai", "assert"].includes(moduleSpecifier)) {
+-        importDeclaration.remove();
+-        sourceFile.addImportDeclaration({
+-          namedImports: ["assert"],
+-          moduleSpecifier: "vitest",
+-        });
+-      }
+-    }
+-  }
+-
+-  if (sourceFile.getBaseName().endsWith(".spec.ts")) {
+-    if (!sourceFile.getImportDeclaration("vitest")) {
+-      // If the file ends with .spec.ts, add the import statement
+-      const hasMocking = sourceFile.getImportDeclarations().some((importDeclaration) => {
+-        const moduleSpecifier = importDeclaration.getModuleSpecifierValue();
+-        return moduleSpecifier === "sinon" || moduleSpecifier === "@azure-tools/test-recorder";
+-      });
+-
+-      const viTestImports = ["describe", "it", "assert"];
+-      // Insert typical mocking imports if needed
+-      if (hasMocking) {
+-        viTestImports.push("expect, vi, beforeEach, afterEach");
+-      }
+-
+-      sourceFile.addImportDeclaration({
+-        namedImports: viTestImports,
+-        moduleSpecifier: "vitest",
+-      });
+-    }
+-  }
+-
+-  const modulesToRemove = ["chai", "chai-as-promised", "chai-exclude", "sinon", "mocha"];
+-
+-  // Iterate over all the import declarations
+-  for (const importDeclaration of sourceFile.getImportDeclarations()) {
+-    const moduleSpecifier = importDeclaration.getModuleSpecifierValue();
+-    // If the module specifier is legacy, remove the import declaration
+-    if (modulesToRemove.includes(moduleSpecifier)) {
+-      importDeclaration.remove();
+-    } else if (moduleSpecifier === "@azure-tools/test-utils") {
+-      // If the module specifier is "@azure-tools/test-utils", remove the "assert" named import
+-      const namedImports = importDeclaration.getNamedImports();
+-      const assertImport = namedImports.find((namedImport) => namedImport.getName() === "assert");
+-      if (assertImport) {
+-        assertImport.remove();
+-      }
+-
+-      // If there are no named imports left, remove the entire import declaration
+-      if (importDeclaration.getNamedImports().length === 0) {
+-        importDeclaration.remove();
+-      }
+-    }
+-  }
+-}
+---FILE---
+@@ -1,17 +0,0 @@
+-import addViHelper from "./addViHelper";
+-import fixSourceFile from "./fixSourceFile";
+-import fixTestingImports from "./fixTestingImports";
+-import replaceAssertIsRejected from "./replaceChaiAsPromised";
+-import replaceSinonStub from "./replaceSinonStubs";
+-import replaceSupportTracing from "./replaceSupportsTracing";
+-import replaceTestUtils from "./replaceTestUtils";
+-
+-export const codemods = [
+-  fixSourceFile,
+-  fixTestingImports,
+-  replaceAssertIsRejected,
+-  replaceSinonStub,
+-  addViHelper,
+-  replaceSupportTracing,
+-  replaceTestUtils,
+-];
+---FILE---
+@@ -1,69 +0,0 @@
+-import { SourceFile, SyntaxKind, Node } from "ts-morph";
+-import ts from "typescript"; // For using TypeScript factory methods
+-
+-/**
+- * Converts usages of `assert.isRejected` from chai-as-promised to `expect(...).rejects.toThrow(...)`
+- *
+- * Examples:
+- *
+- * 1. await assert.isRejected(promise, error) => await expect(promise).rejects.toThrow(error)
+- * 2. await assert.isRejected(promise, "errorMessage") => await expect(promise).rejects.toThrow("errorMessage")
+- * 3. await assert.isRejected(promise) => await expect(promise).rejects.toThrow()
+- *
+- * Does _not_ handle cases where `assert.isRejected` is not `await`ed which is an incorrect usage anyway.
+- */
+-export default function replaceAssertIsRejected(sourceFile: SourceFile) {
+-  // Step 1: Iterate over all AwaitExpression nodes in the source file
+-  sourceFile.forEachDescendant((node, traversal) => {
+-    if (node.isKind(SyntaxKind.AwaitExpression)) {
+-      const expression = node.getExpression();
+-
+-      // Ensure it's a CallExpression: await assert.isRejected(...)
+-      if (expression && expression.getKind() === SyntaxKind.CallExpression) {
+-        const callExpression = expression.asKindOrThrow(SyntaxKind.CallExpression);
+-        const callee = callExpression.getExpression();
+-
+-        // Step 2: Ensure the call is assert.isRejected(...)
+-        if (
+-          callee.getKind() === SyntaxKind.PropertyAccessExpression &&
+-          Node.isPropertyAccessExpression(callee) &&
+-          Node.isIdentifier(callee.getExpression()) &&
+-          callee.getExpression().getText() === "assert" &&
+-          callee.getName() === "isRejected"
+-        ) {
+-          const args = callExpression.getArguments();
+-
+-          // Step 3: Create the new call: expect(arg1).rejects.toThrow(arg2)
+-          const expectCall = ts.factory.createCallExpression(
+-            ts.factory.createIdentifier("expect"),
+-            undefined,
+-            [args[0].compilerNode as ts.Expression],
+-          );
+-
+-          const rejectsAccess = ts.factory.createPropertyAccessExpression(
+-            expectCall,
+-            ts.factory.createIdentifier("rejects"),
+-          );
+-
+-          node.transform(() => {
+-            // Step 4: Create the new call: expect(arg1).rejects.toThrow(arg2)
+-            return ts.factory.createAwaitExpression(
+-              ts.factory.createCallExpression(
+-                ts.factory.createPropertyAccessExpression(
+-                  rejectsAccess,
+-                  ts.factory.createIdentifier("toThrow"),
+-                ),
+-                undefined,
+-                args.length > 1 ? [args[1].compilerNode as ts.Expression] : [], // Pass second argument if provided
+-              ),
+-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-            ) as any;
+-          });
+-
+-          // Skip all children of the current node as it was already transformed
+-          traversal.skip();
+-        }
+-      }
+-    }
+-  });
+-}
+---FILE---
+@@ -1,151 +0,0 @@
+-import { SourceFile, SyntaxKind, Node, ForEachDescendantTraversalControl } from "ts-morph";
+-import ts from "typescript"; // For using TypeScript factory methods
+-
+-function replaceWithViFn(node: Node, traversal: ForEachDescendantTraversalControl) {
+-  const parent = node.getParentIfKind(SyntaxKind.PropertyAccessExpression);
+-  const methodNameAfterStub = parent?.getName();
+-
+-  if (methodNameAfterStub === "returns" || methodNameAfterStub === "resolves") {
+-    const returnsCall = parent?.getParentIfKind(SyntaxKind.CallExpression);
+-    if (returnsCall && returnsCall.getArguments().length > 0) {
+-      const returnValue = returnsCall.getArguments()[0].getText(); // Extract the text
+-      const vitestMethod =
+-        methodNameAfterStub === "returns" ? "mockReturnValue" : "mockResolvedValue";
+-
+-      // Replace the entire call chain (stub + returns) with spyOn + mockReturnValue
+-      // or spyOn + mockResolvedValue depending on the method name
+-      returnsCall.replaceWithText(`
+-            vi.fn()
+-            .${vitestMethod}(${returnValue})
+-          `);
+-
+-      // Skip all children of the current node as it was already transformed
+-      traversal.skip();
+-    }
+-  } else if (methodNameAfterStub === "throwsException") {
+-    const throwsCall = parent?.getParentIfKind(SyntaxKind.CallExpression);
+-    if (throwsCall && throwsCall.getArguments().length > 0) {
+-      const errorValue = throwsCall.getArguments()[0].getText(); // Extract the text
+-
+-      // Replace the entire call chain (stub + throwsException) with spyOn + mockRejectedValue
+-      throwsCall.replaceWithText(`
+-            vi.fn()
+-            .mockRejectedValue(${errorValue})
+-          `);
+-
+-      // Skip all children of the current node as it was already transformed
+-      traversal.skip();
+-    }
+-  } else if (methodNameAfterStub === undefined) {
+-    // Replace the entire call chain (sinon.stub) with spyOn
+-    node.replaceWithText(`vi.fn()`);
+-
+-    // Skip all children of the current node as it was already transformed
+-    traversal.skip();
+-  }
+-}
+-
+-function replaceWithViSpyOn(
+-  node: Node,
+-  traversal: ForEachDescendantTraversalControl,
+-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-  args: any[], //  Node<ts.Node>[],
+-) {
+-  const obj = args[0].getText(); // Extract text before replacing the node
+-  const methodName = args[1].getText(); // Extract text before replacing the node
+-
+-  const parent = node.getParentIfKind(SyntaxKind.PropertyAccessExpression);
+-  const methodNameAfterStub = parent?.getName();
+-
+-  if (methodNameAfterStub === "returns" || methodNameAfterStub === "resolves") {
+-    const returnsCall = parent?.getParentIfKind(SyntaxKind.CallExpression);
+-    if (returnsCall && returnsCall.getArguments().length > 0) {
+-      const returnValue = returnsCall.getArguments()[0].getText(); // Extract the text
+-      const vitestMethod =
+-        methodNameAfterStub === "returns" ? "mockReturnValue" : "mockResolvedValue";
+-
+-      // Replace the entire call chain (stub + returns) with spyOn + mockReturnValue
+-      // or spyOn + mockResolvedValue depending on the method name
+-      returnsCall.replaceWithText(`
+-            vi.spyOn(${obj}, ${methodName})
+-            .${vitestMethod}(${returnValue})
+-          `);
+-
+-      // Skip all children of the current node as it was already transformed
+-      traversal.skip();
+-    }
+-  } else if (methodNameAfterStub === "throwsException") {
+-    const throwsCall = parent?.getParentIfKind(SyntaxKind.CallExpression);
+-    if (throwsCall && throwsCall.getArguments().length > 0) {
+-      const errorValue = throwsCall.getArguments()[0].getText(); // Extract the text
+-
+-      // Replace the entire call chain (stub + throwsException) with spyOn + mockRejectedValue
+-      throwsCall.replaceWithText(`
+-            vi.spyOn(${obj}, ${methodName})
+-            .mockRejectedValue(${errorValue})
+-          `);
+-
+-      // Skip all children of the current node as it was already transformed
+-      traversal.skip();
+-    }
+-  } else if (methodNameAfterStub === undefined) {
+-    // Replace the entire call chain (sinon.stub) with spyOn
+-    node.replaceWithText(`vi.spyOn(${obj}, ${methodName})`);
+-
+-    // Skip all children of the current node as it was already transformed
+-    traversal.skip();
+-  }
+-}
+-
+-/**
+- * Replaces usages of `sinon.stub` with `vi.spyOn` and `sinon.restore` with `vi.restoreAllMocks`
+- *
+- * Examples:
+- *
+- * 1. sinon.stub(obj, "methodName").returns(someValue) => vi.spyOn(obj, "methodName").mockReturnValue(someValue)
+- * 2. sinon.stub(obj, "methodName").resolves(someValue) => vi.spyOn(obj, "methodName").mockResolvedValue(someValue)
+- * 3. sinon.stub(obj, "methodName").throwsException(someError) => vi.spyOn(obj, "methodName").mockRejectedValue(someError)
+- * 4. sinon.restore() => vi.restoreAllMocks()
+- * 5. sandbox.restore() => vi.restoreAllMocks()
+- * 6. sinon.stub() => vi.fn()
+- */
+-export default function replaceSinonStub(sourceFile: SourceFile) {
+-  // Helper function to perform a case-insensitive check for the 'sinon' identifier
+-  const isSinonIdentifier = (identifier: string) =>
+-    identifier.toLowerCase() === "sinon" || identifier.toLowerCase() === "sandbox";
+-
+-  // Step 1: Replace `sinon.stub(arg1, "methodName").returns(someValue)`
+-  // with `vi.spyOn(arg1, "methodName").mockReturnValue(someValue)`
+-
+-  sourceFile.forEachDescendant((node, traversal) => {
+-    if (node.isKind(SyntaxKind.CallExpression)) {
+-      const callee = node.getExpression();
+-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-      const calleeCompilerNode = callee.compilerNode as any;
+-      // Check if the callee is a PropertyAccessExpression with 'sinon' and 'stub'
+-      if (
+-        Node.isPropertyAccessExpression(callee) &&
+-        isSinonIdentifier(callee.getExpression().getText()) &&
+-        callee.getName() === "stub"
+-      ) {
+-        const args = node.getArguments();
+-
+-        if (args.length === 0) {
+-          replaceWithViFn(node, traversal);
+-        } else if (args.length >= 2) {
+-          replaceWithViSpyOn(node, traversal, args);
+-        }
+-      } else if (
+-        ts.isPropertyAccessExpression(calleeCompilerNode) &&
+-        isSinonIdentifier(calleeCompilerNode.expression.getText()) &&
+-        calleeCompilerNode.name.getText() === "restore"
+-      ) {
+-        // Replace with vi.restoreAllMocks()
+-        node.replaceWithText("vi.restoreAllMocks()");
+-
+-        // Skip all children of the current node as it was already transformed
+-        traversal.skip();
+-      }
+-    }
+-  });
+-}
+---FILE---
+@@ -1,134 +0,0 @@
+-import { SourceFile, SyntaxKind, Node } from "ts-morph";
+-import * as ts from "typescript"; // For using TypeScript factory methods
+-
+-/**
+- * Replaces usages of `assert.supportsTracing` with `expect(...).toSupportTracing(...)`
+- * and adds the necessary import statements if needed.
+- *
+- * Examples:
+- *
+- * 1. await assert.supportsTracing(async () => { ... }, ["methodName"]) => await expect(async () => { ... }).toSupportTracing(["methodName"])
+- * 2. await assert.supportsTracing(async () => { ... }, ["methodName", "methodName2"]) => await expect(async () => { ... }).toSupportTracing(["methodName", "methodName2"])
+- *
+- * An import for `expect` from "vitest" and `toSupportTracing` from "@azure-tools/test-utils-vitest" will be added if not already present. The two will be wired together using `expect.extend({ toSupportTracing })`.
+- */
+-export default function replaceSupportTracing(sourceFile: SourceFile) {
+-  // Step 1: Check for any instances of `assert.supportsTracing`
+-  const supportsTracingExists = sourceFile
+-    .getDescendantsOfKind(SyntaxKind.CallExpression)
+-    .some((callExpression) => {
+-      const callee = callExpression.getExpression();
+-      return (
+-        callee &&
+-        Node.isPropertyAccessExpression(callee) &&
+-        Node.isIdentifier(callee.getExpression()) &&
+-        callee.getExpression().getText() === "assert" &&
+-        callee.getName() === "supportsTracing"
+-      );
+-    });
+-
+-  // If no instances of `supportsTracing` exist, return the original source
+-  if (!supportsTracingExists) {
+-    return;
+-  }
+-
+-  // Step 2: Ensure `expect.extend({ toSupportTracing })` is added
+-  const extendExists = sourceFile
+-    .getDescendantsOfKind(SyntaxKind.CallExpression)
+-    .some((callExpression) => {
+-      const callee = callExpression.getExpression();
+-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-      const calleeCompilerNode = callee.compilerNode as any;
+-      if (callee && ts.isPropertyAccessExpression(calleeCompilerNode)) {
+-        return (
+-          ts.isIdentifier(calleeCompilerNode.expression) &&
+-          calleeCompilerNode.expression.text === "expect" &&
+-          calleeCompilerNode.name.text === "extend"
+-        );
+-      }
+-      return false;
+-    });
+-
+-  if (!extendExists) {
+-    const extendCode = `expect.extend({ toSupportTracing })`;
+-
+-    // Insert `expect.extend({ toSupportTracing })` after the last import statement
+-    const lastImport = sourceFile.getLastChildByKind(SyntaxKind.ImportDeclaration);
+-    if (lastImport) {
+-      sourceFile.insertStatements(lastImport.getChildIndex() + 1, [extendCode]);
+-    }
+-  }
+-
+-  // Step 3: Ensure `expect` is imported from "vitest"
+-  const expectImportExists = sourceFile
+-    .getImportDeclarations()
+-    .some((importDeclaration) => importDeclaration.getModuleSpecifierValue() === "vitest");
+-
+-  if (!expectImportExists) {
+-    sourceFile.addImportDeclaration({
+-      defaultImport: undefined,
+-      namedImports: [{ name: "expect" }],
+-      moduleSpecifier: "vitest",
+-    });
+-  }
+-
+-  // Step 4: Replace `await assert.supportsTracing(...)` with `await expect(...).toSupportTracing(...)`
+-  sourceFile.forEachDescendant((node, traversal) => {
+-    if (node.isKind(SyntaxKind.AwaitExpression)) {
+-      const expression = node.getExpression();
+-      if (Node.isCallExpression(expression)) {
+-        const callExpression = expression.asKindOrThrow(SyntaxKind.CallExpression);
+-        const callee = callExpression.getExpression();
+-
+-        if (
+-          Node.isPropertyAccessExpression(callee) &&
+-          Node.isIdentifier(callee.getExpression()) &&
+-          callee.getExpression().getText() === "assert" &&
+-          callee.getName() === "supportsTracing"
+-        ) {
+-          const args = callExpression.getArguments();
+-          const asyncFunction = args[0];
+-          const methodArray = args[1];
+-
+-          // Create new `await expect(...).toSupportTracing(...)` structure
+-          node.transform(() => {
+-            return ts.factory.createAwaitExpression(
+-              ts.factory.createCallExpression(
+-                ts.factory.createPropertyAccessExpression(
+-                  ts.factory.createCallExpression(
+-                    ts.factory.createIdentifier("expect"),
+-                    undefined,
+-                    [asyncFunction.compilerNode as ts.Expression],
+-                  ),
+-                  ts.factory.createIdentifier("toSupportTracing"),
+-                ),
+-                undefined,
+-                [methodArray.compilerNode as ts.Expression],
+-              ),
+-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-            ) as any;
+-          });
+-
+-          // Skip all children of the current node as it was already transformed
+-          traversal.skip();
+-        }
+-      }
+-    }
+-  });
+-
+-  // Step 5: Ensure import statement for `toSupportTracing` is added after existing imports
+-  const toSupportTracingImportExists = sourceFile
+-    .getImportDeclarations()
+-    .some(
+-      (importDeclaration) =>
+-        importDeclaration.getModuleSpecifierValue() === "@azure-tools/test-utils-vitest",
+-    );
+-
+-  if (!toSupportTracingImportExists) {
+-    sourceFile.addImportDeclaration({
+-      defaultImport: undefined,
+-      namedImports: [{ name: "toSupportTracing" }],
+-      moduleSpecifier: "@azure-tools/test-utils-vitest",
+-    });
+-  }
+-}
+---FILE---
+@@ -1,11 +0,0 @@
+-import { SourceFile } from "ts-morph";
+-
+-export default function replaceTestUtils(sourceFile: SourceFile) {
+-  // Find all ImportDeclarations with source "@azure-tools/test-utils"
+-  sourceFile.getImportDeclarations().forEach((importDecl) => {
+-    if (importDecl.getModuleSpecifierValue() === "@azure-tools/test-utils") {
+-      // Update the module specifier to "@azure-tools/test-utils-vitest"
+-      importDecl.setModuleSpecifier("@azure-tools/test-utils-vitest");
+-    }
+-  });
+-}
+
+---
+
+## 🔖 ANNOTATION SECTION (fill after reviewing all information above)
+
+### Annotator 1
+
+**Label (aligned / partial / misaligned):** aligned
+
+**Confidence (high / medium / low):** high
+
+**Notes (brief reason):** Diff shows removal of the migrate-package command, its codemods, and related docs exactly as the cleanup described in the PR body.
+
+---
+
+### Annotator 2
+
+**Label (aligned / partial / misaligned):** aligned
+
+**Confidence (high / medium / low):** high
+
+**Notes (brief reason):** All changes delete or unhook the obsolete migrate-package tooling without introducing new features beyond that removal.
+
+---
+
+### Consensus (after discussion)
+
+**Consensus Label:** aligned
+
+**Consensus Notes:** Both annotations agree the PR is a focused chore to remove a no-longer-needed dev-tool command, matching title and description.
+
+---
+
+## ✅ Annotation Complete?
+
+Once the ANNOTATION SECTION above is complete, move this file from `unannotated/` to `annotated/`.

@@ -1,0 +1,22 @@
+{
+  "coherence_pass_min": 0.24,
+  "coverage_pass_min": 0.44,
+  "grid_step": 0.01,
+  "label_isolation": "labels are joined outside score_record and are used only for threshold selection; the 100-record test split is not opened",
+  "random_seed": 42,
+  "training_records": 500,
+  "method_version": "code-first-five-check-selective-cascade",
+  "status": "frozen-main-experiment",
+  "threshold_strategy": {
+    "semantic_gate": "coherence threshold for misaligned-vs-rest",
+    "coverage_gate": "coverage threshold for aligned-vs-partial"
+  },
+  "disabled_static_indicators": [
+    "systematic_task_aggregation",
+    "title_and_body_sufficiency",
+    "evidence_and_language_quality",
+    "major_scope_omission"
+  ],
+  "training_input": "data/pr_train_500_problem_type_stratified_v1_unlabeled.csv",
+  "training_sha256": "9cdb95fa74ac6529937f08c8231281e56f0ea01723b3ae2b64e79eb4377f1942"
+}
