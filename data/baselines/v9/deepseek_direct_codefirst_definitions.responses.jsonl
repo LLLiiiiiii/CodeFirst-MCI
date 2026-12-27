@@ -1,0 +1,100 @@
+{"id": "2842228579", "request_key": "a9a6711a55e436b932de07789611dae614ed9f2969241128cf964768eaa89394", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 45620, "output_tokens": 9}
+{"id": "2854721329", "request_key": "0bbcfc0adc3e759f6c747297d24eb3a55b9fa0fc3031fd181bda8f6c0e53cd26", "raw_response": "```json\n{\n  \"label\": \"partial\"\n}\n```", "input_tokens": 5880, "output_tokens": 13}
+{"id": "2876865587", "request_key": "99b253d631630bfba4d03944c9dfe703c752488f350bea76094a026606e94ab2", "raw_response": "{\"label\":\"aligned\"}", "input_tokens": 1472, "output_tokens": 6}
+{"id": "2892443818", "request_key": "6667713d1ca34caaf5c346bae1c77aa62a5dffbcddf595465411cc564652cae0", "raw_response": "```json\n{\"label\": \"aligned\"}\n```", "input_tokens": 8939, "output_tokens": 11}
+{"id": "2894862894", "request_key": "1786bb465f445c920a05a8427640c70c21e19ba997e543fb34ed4750ba1914d9", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 3933, "output_tokens": 9}
+{"id": "2962281107", "request_key": "21687c9a90c1b212ba86eb05971e9fab7f0f4a47ae789285657fc44c8af8f8b9", "raw_response": "{\"label\": \"partial\"}", "input_tokens": 191, "output_tokens": 6}
+{"id": "2980205609", "request_key": "3514de5a044d19fe563bd39e802b5d1dc5b3674a113978c27225d9b862f27db8", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 300, "output_tokens": 7}
+{"id": "2986431376", "request_key": "5d1005c6d7eb71e7b11e35fdb780b4d9d72f6388b100a763c2047c8b42dc4b10", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 3114, "output_tokens": 10}
+{"id": "2999367490", "request_key": "7ac8a29d7c4d345d2a58d7c399fab48e495cff2e1e48d96af2d502fd39e3f3b9", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 5352, "output_tokens": 10}
+{"id": "3016277401", "request_key": "d83f14f7ce7aa68e93e8a4646b51f6f4bd4865c8977e8cee4ea01991d14d0161", "raw_response": "{\"label\":\"aligned\"}", "input_tokens": 9722, "output_tokens": 6}
+{"id": "3023246654", "request_key": "070f7ede837ba88c40a510d26a5df110fbe3becc7d950f7a4ad15a8aee03c1de", "raw_response": "{\"label\": \"partial\"}", "input_tokens": 1595, "output_tokens": 6}
+{"id": "3034990156", "request_key": "e2018be10055eaaf7654d471e320686035c431070598af524ba11b635fa237fe", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 342, "output_tokens": 7}
+{"id": "3074232546", "request_key": "f46e1c279596138b76c277d5e522b9303a85be6fe0097cf91c961286541081b3", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 2888, "output_tokens": 7}
+{"id": "3074548447", "request_key": "515f445f35bfb6d200b6bdafb5c9cbfc724ccb3344a2e21b5005d3004c7ac008", "raw_response": "```json\n{\"label\": \"misaligned\"}\n```", "input_tokens": 98046, "output_tokens": 12}
+{"id": "3076967539", "request_key": "46e28f6cf2c9953a19b04267ab7a2e981e47992f8b3e78aeed2e04afba04ab92", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 733, "output_tokens": 10}
+{"id": "3078006902", "request_key": "fc93ffc6ace0e10635b914d5f9baba08c7563eea574aa3c7b4004eaf637efef4", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 70445, "output_tokens": 10}
+{"id": "3078127004", "request_key": "2a2f34abf65ac18540a9b22f207af793f5b949a220620906f17a301b8fddf21a", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 350, "output_tokens": 7}
+{"id": "3079303421", "request_key": "5a1b109c88494ba305a12b6e52600cbdd1b02d7b7c8ada2180580b0dad4d3d85", "raw_response": "```json\n{\"label\": \"aligned\"}\n```", "input_tokens": 122555, "output_tokens": 11}
+{"id": "3086917198", "request_key": "fed95b07504312d38dca4254b5ffa8c98aef1c1305a642d6e86e5ba7ecfda7e8", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 1908, "output_tokens": 10}
+{"id": "3094020110", "request_key": "c5254365315df5096df77ec9f6d9ddc61296482bdf61e95bccc284025b5cd243", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 785, "output_tokens": 7}
+{"id": "3095534823", "request_key": "e92561012580e724ca605f66b79e256fcf9c644bd727602658790db6955c809a", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 1504, "output_tokens": 7}
+{"id": "3101584101", "request_key": "1d96934bb754928acfa3f73ef360463f3326af43d3b693cf3c482e1c45a496d2", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 379, "output_tokens": 8}
+{"id": "3104613438", "request_key": "f3963c786825593dda9ccd0dabd13e407eb84ffc9170483ad22c65d6bb600c4d", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 1087, "output_tokens": 7}
+{"id": "3107709736", "request_key": "7fa76293ab57f50542855b4fc755d976f6682c06c1433a1b13d9753fc7146b94", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 436, "output_tokens": 7}
+{"id": "3108250352", "request_key": "e927b3de3cb67ca8a482202c9e1cba35eafc941c5e8788017d3d1d96c6e6b51c", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 6210, "output_tokens": 7}
+{"id": "3111420697", "request_key": "f0770d65291517346e5f26b5770b2efa7fac43114bb18edbcc2a98acb905ff3c", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 58432, "output_tokens": 8}
+{"id": "3111511868", "request_key": "4b85b105b02637d16a78fbdadc7e6d629a1ce957aa5b92066747c7ccf45baacb", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 19443, "output_tokens": 9}
+{"id": "3113227677", "request_key": "54f1517783e2ac9c796602b31eeda6bb7c507e8e4028b98cab44142041209f15", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 3706, "output_tokens": 8}
+{"id": "3116847394", "request_key": "4bae5cddbabfa2df5855d03c5630c381f385592614ccf897ac3e5ff2867db5d2", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 719, "output_tokens": 7}
+{"id": "3117369127", "request_key": "39449cdd79ed308b37733e5b28c65cab4098f94ec317b1b52acfe715a43c83ae", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 871, "output_tokens": 10}
+{"id": "3119800962", "request_key": "3ec2ef3901c6e116b69b3d1defc58995265600ca1426efed87255fdf287ab78f", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 957, "output_tokens": 10}
+{"id": "3119831952", "request_key": "71afd0e2892aac1973dc92a02f45e0a9e3b6f2df5c3a6ba1fda57ab14146d52b", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 2135, "output_tokens": 7}
+{"id": "3128269044", "request_key": "213cfbbda6a2e2cf049c5c9a65df4f73a09c2275c2389200d011ea32effc1328", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 5425, "output_tokens": 7}
+{"id": "3129047436", "request_key": "bd5b91906f8a708433f3626355c6d0cd51bfaf1a0b75da4bcfd2c66984882302", "raw_response": "{\"label\":\"aligned\"}", "input_tokens": 12226, "output_tokens": 6}
+{"id": "3131643166", "request_key": "d76fad549bc1ccdf6396d61c64864c4977cbd18c8562a69fce540912f0c3e0f9", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 310, "output_tokens": 8}
+{"id": "3132224590", "request_key": "ca9e79925c48da71bfcc7e32f4cc457dafdcc45e5a8e105c06cf775fab8a7d28", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 1506, "output_tokens": 7}
+{"id": "3135266974", "request_key": "79ea47fd42f165a308a7733f6570b2220bb943955662567a904ea28fac7d6a60", "raw_response": "```json\n{\n  \"label\": \"aligned\"\n}\n```", "input_tokens": 16894, "output_tokens": 14}
+{"id": "3135522528", "request_key": "869719d9612fe3d17adc2ad7b747f346d3976b0f60f287ec9522e30b81775530", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 408, "output_tokens": 7}
+{"id": "3138050155", "request_key": "05ef43575385ea21d73b928476bd591c5a4e7a151d5157625a38ed621c4815de", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 1456, "output_tokens": 7}
+{"id": "3138475399", "request_key": "46987da6b9a8fe9becd7ae34f1db2c02425e3e25e753016b08b2bfa7a09a3544", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 558, "output_tokens": 7}
+{"id": "3139359977", "request_key": "fdbfcd8df7d711d184f203b55083b5484cbd27764d41cc71e9fb66176cfd9c0f", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 4865, "output_tokens": 9}
+{"id": "3140237300", "request_key": "11556e77ebfc42868fe06b1e929f5b7c35ad9842471ef1e8fd1de9db941561f4", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 502, "output_tokens": 7}
+{"id": "3142406560", "request_key": "39bc8f756c7bfc8a9408030d2c8e797e0c8056e95880cc01f2533469bbbc2836", "raw_response": "{\"label\":\"aligned\"}", "input_tokens": 26455, "output_tokens": 6}
+{"id": "3144361462", "request_key": "0f0d892e1ae794d4bd18e2c67863586c8e649d5119d14c3d1a2053a32d267bc3", "raw_response": "```json\n{\"label\": \"aligned\"}\n```", "input_tokens": 697, "output_tokens": 11}
+{"id": "3145305640", "request_key": "3c268286372e0e965a38997b3d7c7eabeb4eea7419b3ec83942369c31ea8c2e9", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 942, "output_tokens": 10}
+{"id": "3145399987", "request_key": "351ebec2821b46888d697c0d1c8e8918b7f0d91626b46a1dcd4151ee163add5d", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 1556, "output_tokens": 7}
+{"id": "3146995522", "request_key": "203ed674a33a6f643dcf3b9d0ecba7a83172ba7a655b196f4aa13b42e0b5c9ef", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 1320, "output_tokens": 10}
+{"id": "3148948418", "request_key": "40e91fd1f39fab5c96e4fe0add0a25f8cf2e06bf624fc4b4ebcce71049b246ef", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 653, "output_tokens": 10}
+{"id": "3151069958", "request_key": "61af72dcd847aeb9950ff3da0fbbd2a19aad3522533c9032a97e472505228893", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 2547, "output_tokens": 8}
+{"id": "3157950872", "request_key": "13fa275b5a5aa657b559f07ab58fbdfcc33ad5635f64569d55b9cc5e68e70afe", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 3447, "output_tokens": 9}
+{"id": "3158819691", "request_key": "395d241130ae82af97ac95328319c0249a071191862207ee3ce8919d2fa39bad", "raw_response": "{\"label\":\"aligned\"}", "input_tokens": 10027, "output_tokens": 6}
+{"id": "3163701771", "request_key": "af729658725740fce0d19f391179213a17cd3df8dabcd2990a2905b19561dba7", "raw_response": "{\"label\": \"partial\"}", "input_tokens": 2597, "output_tokens": 6}
+{"id": "3164618584", "request_key": "9cb0493cd90e788ed3c88d89a452cdc3bc8eb1fe2c13d37edc7fa708d14a7096", "raw_response": "{\"label\": \"partial\"}", "input_tokens": 4049, "output_tokens": 6}
+{"id": "3170718599", "request_key": "644370f3aaffc14d5e4a009dfb275e50b896143c5165f17fadb5f19fbeb608b2", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 4630, "output_tokens": 10}
+{"id": "3177565431", "request_key": "0635fec29f8b049581027fb6e52014e79ddd1f2cf0213dacf6a2f424792c8f8f", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 6305, "output_tokens": 9}
+{"id": "3178795085", "request_key": "8541c0c94aaa103798cb3b318f46ff87c9bae58ecc699dfcb76b9e7dfc4ffa1e", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 947, "output_tokens": 7}
+{"id": "3184970575", "request_key": "a3417c02af782bf49ddf0e051400c753cb94240be22df625322753befba5537a", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 875, "output_tokens": 7}
+{"id": "3190521336", "request_key": "802de030acfb4f24659b92a922217af3d48b94c04737c957c0a5737ed6b1c2c6", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 3522, "output_tokens": 7}
+{"id": "3196197900", "request_key": "78ba590832b6eb6c06f3f616ffb93f987ff5b9a9e537ee6b60e820376540b940", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 3418, "output_tokens": 7}
+{"id": "3197412002", "request_key": "8e379e27187773e14d1a3dd9112b6ed3106e1df4dee7538fe9760ad5dc94750a", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 2991, "output_tokens": 7}
+{"id": "3199040436", "request_key": "6e858a0cfdc04203241b79f6698a3708c776857f50b466274a9751e16912f793", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 994, "output_tokens": 8}
+{"id": "3199246505", "request_key": "daf118ebe757ad3a9be9059459957d1da95a348b0cfe8ca1a3bb093429d1ff33", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 10193, "output_tokens": 9}
+{"id": "3199977509", "request_key": "1b77a3ebb20977cade2d19e601e393d91546d8211a7d77b0f2bd94ccfd59e856", "raw_response": "```json\n{\n  \"label\": \"aligned\"\n}\n```", "input_tokens": 4721, "output_tokens": 14}
+{"id": "3201813962", "request_key": "206ed428c2fcfb51bf08a86ee7fb3e27c2624bf9f3c13822598b7f79461ba238", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 7286, "output_tokens": 9}
+{"id": "3205281570", "request_key": "17d7f2e9d6b654718a70979f5c10b36d1219c3bcfb4cb27b8700877a9c2b649e", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 2391, "output_tokens": 7}
+{"id": "3205901207", "request_key": "27d50b5e4ea30a6f98bf812cd91402b3591e6eef47b57279b937624f843732de", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 2631, "output_tokens": 10}
+{"id": "3206231303", "request_key": "4bf781c9b893a7ae2461cc3d0a5c93708c7a1db8819494c25cf92602dd3e363f", "raw_response": "{\n  \"label\": \"misaligned\"\n}", "input_tokens": 6190, "output_tokens": 11}
+{"id": "3206325838", "request_key": "531a4cccb3ec916ceb3c3e6c4e218016d863b3e679531446a57cf2540bb53273", "raw_response": "```json\n{\n  \"label\": \"aligned\"\n}\n```", "input_tokens": 19452, "output_tokens": 14}
+{"id": "3209836652", "request_key": "d84002ebf85194fef3d4f58b9ca110c51dda65f15f2576fbb1e736f3fa4f6e7a", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 508, "output_tokens": 7}
+{"id": "3210837112", "request_key": "e10e133a38f3aef97dcbff1cdc4cbf0ab4ac993b739ef2fff4a46bbce6b08114", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 1176, "output_tokens": 7}
+{"id": "3214056294", "request_key": "84298860e9172e2cea1512bc2aea2707c0e307db7eebdb6e9c05798baa0a362e", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 54284, "output_tokens": 8}
+{"id": "3214782537", "request_key": "c82d34b879a1af4fb90120c97e515a7f2268efc9908f01e54fb6a4e059055e65", "raw_response": "{\n  \"label\": \"misaligned\"\n}", "input_tokens": 53593, "output_tokens": 11}
+{"id": "3216373575", "request_key": "44048e34257b6b6f36feb7a1abe2fd32927c4c6d9b78c970eca97c9edfe2aa64", "raw_response": "{\n  \"label\": \"misaligned\"\n}", "input_tokens": 59011, "output_tokens": 11}
+{"id": "3216426710", "request_key": "0f33c3f436b1a96f602ccd569bafaf6364054126cfd2e985705201dd3b9ed7db", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 3683, "output_tokens": 7}
+{"id": "3216722749", "request_key": "9160b97b7cd0128b62be962437736304785c18a0a33adcade3c7f7bebd236c18", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 2898, "output_tokens": 10}
+{"id": "3219102497", "request_key": "f7eded189574dd0f0b6f6ac837da92130ed5c5e735dab4f9ad4d8cb0e35b11e1", "raw_response": "{\n  \"label\": \"misaligned\"\n}", "input_tokens": 151247, "output_tokens": 11}
+{"id": "3225995550", "request_key": "d1ea9b0523c11ae3305aa991565e82f67776ef4d5bc1fbe5fd20f988ea9bed6c", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 301, "output_tokens": 7}
+{"id": "3232357145", "request_key": "e301ff369b055bd1ef147ca964dad6228a8a49741c34f78c4f9dd9060c8d583f", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 137280, "output_tokens": 8}
+{"id": "3236312807", "request_key": "ffe2d7f21fb036f20451c1c584aef96f176eaeaec6d61969e46b2c04fecbfbb1", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 4938, "output_tokens": 9}
+{"id": "3236323150", "request_key": "7b3b1bd7faceed6864f14d5a0a0120488d4aeada2fcf3610ea446a6ffe0ebe9e", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 3976, "output_tokens": 10}
+{"id": "3237752461", "request_key": "a96e0b2fbf0c65581bdd663358bf1cf48e764a943f1ace0d848aec4d9fe4f660", "raw_response": "```json\n{\"label\": \"aligned\"}\n```", "input_tokens": 8032, "output_tokens": 11}
+{"id": "3238629859", "request_key": "154525000c9c222ad538394c6b149c79153c3e661c6db371ce3070034ae828b5", "raw_response": "{\n  \"label\": \"misaligned\"\n}", "input_tokens": 7453, "output_tokens": 11}
+{"id": "3238767869", "request_key": "a456b5faaddac908ca94afe0adea7b5f24c7ba1a281ebbe277f133f532adfe16", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 15374, "output_tokens": 10}
+{"id": "3242209382", "request_key": "5b707ce95ca76782ff36db48b3baca2ea66c30ce8d1b8b76a613bbbe91833c73", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 1458, "output_tokens": 10}
+{"id": "3242405630", "request_key": "54fd0658af844fad08802e4e17908c0c01f7079b9e03f8ba077ab76ed792e212", "raw_response": "```json\n{\"label\": \"misaligned\"}\n```", "input_tokens": 35170, "output_tokens": 12}
+{"id": "3242497585", "request_key": "ed237e746039dcb2789e239e394589ce3fee1c301ecf5e9229458f1dedcc9ec8", "raw_response": "{\n  \"label\": \"misaligned\"\n}", "input_tokens": 110402, "output_tokens": 11}
+{"id": "3244411906", "request_key": "d22b5356ec847e2cc215b5ba5df15c2cece6068fab11f2348b9bdf9af7a2718e", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 1370, "output_tokens": 7}
+{"id": "3244968620", "request_key": "5f9d446bc15e029a9a35ad4348ecf03fb3b646f5fd51aea075f86299fa1caa83", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 3615, "output_tokens": 10}
+{"id": "3245442075", "request_key": "05963514efaab4977803ed1ce697d3ab9aadbb1e5b7d5f737bbeacd7a056d4a0", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 10181, "output_tokens": 7}
+{"id": "3245508418", "request_key": "0465c5475ac806996e62cf76ababd61d84c24e050f29f80e002501539ce520b7", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 8483, "output_tokens": 10}
+{"id": "3246168654", "request_key": "95490e53fb78975271fb98dae097aaf94572c581297d60d8f1a871f96a0ee1d6", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 1818, "output_tokens": 7}
+{"id": "3248046560", "request_key": "0155af1883cd0da8502cf293cbe0e4cb968b3c2d4bfd081501533e86f49c7f44", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 7028, "output_tokens": 7}
+{"id": "3248464116", "request_key": "ae58ef758e22a5f1ac896b96c0049da23dbf80470eeef77a4a555d5edd1ef93b", "raw_response": "{\"label\":\"aligned\"}", "input_tokens": 1463, "output_tokens": 6}
+{"id": "3250080019", "request_key": "045c8fdebde42e8649be46e9627774e3e78ac6c92dbf65c4f39af3013ed2b7df", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 13187, "output_tokens": 7}
+{"id": "3251544513", "request_key": "6d70cf30f6d148cc5b0b581438db62d83c11c044fd42ed12744eb4b3cfe52e30", "raw_response": "{\n  \"label\": \"partial\"\n}", "input_tokens": 27878, "output_tokens": 9}
+{"id": "3259456784", "request_key": "b7e59a03554f4f0452706c739ac4c7aef1485f2a8b5d729d56993365648b4cdd", "raw_response": "```json\n{\n  \"label\": \"aligned\"\n}\n```", "input_tokens": 2478, "output_tokens": 14}
+{"id": "3259748315", "request_key": "87dcdbbff80c91b5d5e971f17764fb418b81eb00816b9cded575cb4bea2602af", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 37332, "output_tokens": 7}
+{"id": "3262688591", "request_key": "cd6a16c8c9a41fc88c810263fa58e57552826a27243df0474bb39c74b4605877", "raw_response": "{\"label\": \"aligned\"}", "input_tokens": 9566, "output_tokens": 7}
+{"id": "3271673769", "request_key": "06e0932019d64734352bdc3a4f627be2a567f11b15d09af67d98b672f7d85098", "raw_response": "{\"label\": \"misaligned\"}", "input_tokens": 567, "output_tokens": 8}
+{"id": "3277045950", "request_key": "5f9358083ae2497bec4f1da3d662bd5f1ceda5529efe89aa8b6a6fcfe11c71ef", "raw_response": "{\n  \"label\": \"aligned\"\n}", "input_tokens": 2825, "output_tokens": 10}
